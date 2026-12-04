@@ -52,6 +52,9 @@ export class Sotano {
     this.sosteniendo = false;   // si está presionado el botón o Espacio
     this.progresoMano = 0;      // la barra, de 0 a 1
     this.levantado = false;
+    // #TRANCAZO golpe de cámara al tocar el amp (como un empujón en el moshpit)
+    this.trancazo = 0;                  // 1 = recién te pegaron, baja a 0
+    this.empujon = new THREE.Vector2(); // de qué lado te pegaron
     // #SCROLL
     this.objetivo = 0;          // hasta dónde quiere llegar la rueda en la entrada (0 a 1)
     this.quieto = 0;            // segundos sin mover la rueda
@@ -225,6 +228,13 @@ export class Sotano {
     this.banda.golpe = this.cuarto.golpe = 1;
     this.post.golpear();
     this.post.aturdir();   // #ATURDIR la imagen se nubla y se ve doble un momento
+    // #TRANCAZO te pegan de un lado al azar: la cámara sale volando y tiembla
+    const ang = Math.random() * Math.PI * 2;
+    this.empujon.set(Math.cos(ang), Math.sin(ang) * 0.6);
+    this.trancazo = 1;
+    document.body.classList.remove('trancazo');
+    void document.body.offsetWidth;   // reinicia la animación CSS si pegas seguido
+    document.body.classList.add('trancazo');
   }
 
   // #LEVANTAR mantener presionado para levantarlo (solo en el pit, momento 03)
@@ -370,6 +380,7 @@ export class Sotano {
       this.mundo.camara.position.copy(this.pos);
       this.mundo.camara.lookAt(this.mira);
     }
+    this.sacudir(dt, t);
     // el pit se mueve más o menos según el momento
     this.publico.energia += ((dentro ? toma.energia : 0.2) - this.publico.energia) * suave;
 
@@ -392,6 +403,26 @@ export class Sotano {
     for (const c of this.componentes) c.actualizar(dt, t);
   }
 }
+// #TRANCAZO aplica el golpe a la cámara: empujón + temblor + giro + zoom de impacto.
+// Se suma después de colocar la cámara, así no se acumula de un cuadro a otro.
+Sotano.prototype.sacudir = function (dt, t) {
+  const cam = this.mundo.camara;
+  const k = this.trancazo;
+  this.trancazo *= Math.exp(-3.2 * dt);
+  const fov = 50 - 9 * k * k;          // el golpe te "mete" la cara: zoom rápido
+  if (Math.abs(cam.fov - fov) > 0.01) { cam.fov = fov; cam.updateProjectionMatrix(); }
+  if (k < 0.002) return;
+  const f = k * k;
+  // temblor: varios senos rápidos que no se repiten (se siente caótico)
+  const tx = Math.sin(t * 53) * 0.6 + Math.sin(t * 31 + 1.3) * 0.4;
+  const ty = Math.sin(t * 47 + 2.1) * 0.6 + Math.sin(t * 29) * 0.4;
+  cam.rotateZ((Math.sin(t * 23) * 0.06 + this.empujon.x * 0.12) * f);   // la cabeza se ladea
+  if (this.explorando) return;   // con OrbitControls no movemos la posición (se acumularía)
+  _v.set(this.empujon.x * 0.45 * f + tx * 0.12 * k, this.empujon.y * 0.3 * f + ty * 0.1 * k, 0)
+    .applyQuaternion(cam.quaternion);
+  cam.position.add(_v);
+};
+
 // vectores reutilizables: no se crea uno nuevo en cada cuadro
 const _v = new THREE.Vector3();
 const _a = new THREE.Vector3();

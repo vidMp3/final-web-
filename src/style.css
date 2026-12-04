@@ -94,3 +94,25 @@ body::after { content:''; position:fixed; inset:-50%; z-index:8; pointer-events:
 @keyframes grano { 33% { translate:-3% 2%; } 66% { translate:2% -4%; } }
 /* #ACCESIBILIDAD si la persona pidió menos movimiento en su sistema, el grano no se mueve */
 @media (prefers-reduced-motion:reduce) { body::after { animation:none; } }
+
+/* #TRANCAZO al tocar el amp la pantalla, el marco y el texto brincan como si te empujaran
+   (no se mueve el body: un transform ahí rompería los elementos position:fixed) */
+body.trancazo :is(.mundo, #marco, #cronica, #controles) { animation: trancazo 0.5s cubic-bezier(.2, .8, .3, 1); }
+body.trancazo .mundo { animation-name: trancazo-escena; }   /* la escena con zoom para que no se vean orillas */
+@keyframes trancazo {
+  0%   { transform: translate(0, 0) rotate(0); }
+  8%   { transform: translate(-14px, 9px) rotate(-1.2deg); }
+  20%  { transform: translate(11px, -7px) rotate(0.9deg); }
+  35%  { transform: translate(-7px, 4px) rotate(-0.5deg); }
+  55%  { transform: translate(4px, -2px) rotate(0.25deg); }
+  100% { transform: translate(0, 0) rotate(0); }
+}
+@keyframes trancazo-escena {
+  0%   { transform: scale(1.06); }
+  8%   { transform: scale(1.06) translate(-14px, 9px) rotate(-1.2deg); }
+  20%  { transform: scale(1.06) translate(11px, -7px) rotate(0.9deg); }
+  35%  { transform: scale(1.05) translate(-7px, 4px) rotate(-0.5deg); }
+  55%  { transform: scale(1.03) translate(4px, -2px) rotate(0.25deg); }
+  100% { transform: none; }
+}
+@media (prefers-reduced-motion: reduce) { body.trancazo * { animation: none !important; } }

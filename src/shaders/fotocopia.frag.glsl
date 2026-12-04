@@ -27,18 +27,21 @@ void main() {
   float temblor = (azar(vec2(floor(uTiempo * 12.0), vUv.y * 40.0)) - 0.5) * 0.004 * uGolpe;
   vec2 d = vec2(0.004 + uGolpe * 0.02 + temblor, 0.0);
   // #ATURDIR la imagen se ve doble y borrosa (varias copias corridas que se mecen)
+  // #TRANCAZO al golpe la imagen brinca de lugar unos cuadros
+  vec2 brinco = (vec2(azar(vec2(floor(uTiempo * 30.0), 1.0)), azar(vec2(floor(uTiempo * 30.0), 2.0))) - 0.5) * 0.05 * uGolpe * uGolpe;
+  vec2 uv = clamp(vUv + brinco, 0.0, 1.0);
   float a = uAturdido * uAturdido;
   vec2 mareo = vec2(sin(uTiempo * 2.3), cos(uTiempo * 1.7)) * 0.018 * a;
-  vec3 color = texture2D(tDiffuse, vUv).rgb;
+  vec3 color = texture2D(tDiffuse, uv).rgb;
   if (a > 0.001) {
     color = color * 0.4
-      + texture2D(tDiffuse, vUv + mareo).rgb * 0.2
-      + texture2D(tDiffuse, vUv - mareo).rgb * 0.2
-      + texture2D(tDiffuse, vUv + mareo.yx * 1.7).rgb * 0.2;
+      + texture2D(tDiffuse, uv + mareo).rgb * 0.2
+      + texture2D(tDiffuse, uv - mareo).rgb * 0.2
+      + texture2D(tDiffuse, uv + mareo.yx * 1.7).rgb * 0.2;
   }
   // brillo de cada pixel (fórmula estándar de luminancia); luzR = brillo de la copia corrida
   float luz = dot(color, vec3(0.299, 0.587, 0.114));
-  float luzR = dot(texture2D(tDiffuse, vUv + d).rgb, vec3(0.299, 0.587, 0.114));
+  float luzR = dot(texture2D(tDiffuse, uv + d).rgb, vec3(0.299, 0.587, 0.114));
   // grano
   luz += (azar(vUv * 700.0 + fract(uTiempo)) - 0.5) * 0.12;
 
@@ -52,6 +55,11 @@ void main() {
   copia = mix(copia, rojo, step(0.36, luz) * (1.0 - step(0.36, luzR)) * 0.9);   // orilla roja
   // uFotocopia = 1 en la carta y 0.7 adentro (lo anima #GSAP)
   color = mix(color * vec3(1.0, 0.55, 0.5), copia, uFotocopia);
+
+  // #TRANCAZO destello del golpe: un cuadro rojo y luego negro, como cuando te pegan
+  float flash = smoothstep(0.8, 1.0, uGolpe);
+  color = mix(color, rojo, flash * 0.55);
+  color *= 1.0 - smoothstep(0.55, 0.8, uGolpe) * (1.0 - flash) * 0.45;
 
   // aquí se agregan polvo y orillas oscuras (viñeta)
   float polvo = step(0.997, azar(floor(vUv * vec2(320.0, 180.0)) + floor(uTiempo * 8.0)));
