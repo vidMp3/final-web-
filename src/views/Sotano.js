@@ -104,7 +104,7 @@ export class Sotano {
       opacity: Math.min(1, resto * 3),
     });
     // el collage se desvanece al entrar
-    // $('#muro').style.opacity = resto;
+    $('#muro').style.opacity = resto;
   }
 
   // #GSAP animación de entrada: se va el texto, se abre la carta y la imagen se sacude
