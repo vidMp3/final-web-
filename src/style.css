@@ -1,0 +1,96 @@
+/* ============================================================
+   style.css · #COLORES #FUENTES #RESPONSIVO
+   Todo lo que no es 3D: carta, collage, historia, botones, carga y grano.
+   (busca una #ETIQUETA en todo el proyecto con Cmd+Shift+F; la lista está en el README)
+   ============================================================ */
+/* #COLORES y #FUENTES (los colores son los mismos que config/paleta.js) */
+:root { --negro:#0f0e0c; --papel:#e9e2cf; --rojo:#e10600; --foco:#f2b134; --gris:#8d877a;
+  --titulo:'Big Shoulders Display', sans-serif; --esten:'Big Shoulders Stencil Display', 'Big Shoulders Display', sans-serif; --texto:'Special Elite', serif; --detalle:'IBM Plex Mono', monospace; }
+* { box-sizing:border-box; margin:0; padding:0; }
+html { scrollbar-color:var(--gris) var(--negro); scroll-snap-type:y mandatory; }   /* #SCROLL el scroll se detiene en cada momento (scroll-snap) */
+body { background:var(--negro); color:var(--papel); font:21px/1.6 var(--texto); }
+body.postal { overflow:hidden; height:100vh; }   /* en la carta no hay scroll */
+.mundo { position:fixed; inset:0; z-index:0; }   /* la escena 3D (canvas de core/Mundo.js), fija atrás */
+#marco { position:fixed; z-index:2; pointer-events:none; border:2px solid var(--papel); outline:10px solid var(--negro); box-shadow:0 0 0 12px var(--rojo); }   /* marco de la carta; su tamaño lo pone enmarcar() en views/Sotano.js */
+/* #COLLAGE posters del fondo, en blanco y negro con tinta roja */
+#muro { position:fixed; inset:0; z-index:-1; overflow:hidden; pointer-events:none; background:var(--negro); }
+#muro .poster { filter:grayscale(1) contrast(2.2) brightness(.95); }
+#muro::before { content:''; position:absolute; inset:0; z-index:1; background:var(--rojo); mix-blend-mode:multiply; opacity:.55; }   /* tinte rojo */
+#muro::after { content:''; position:absolute; inset:0; z-index:2; background:radial-gradient(ellipse at center, rgb(8 6 5 / .5) 15%, rgb(8 6 5 / .85) 100%); }   /* orillas oscuras */
+.poster { position:absolute; width:clamp(150px, 17vw, 260px); height:auto; box-shadow:4px 8px 18px rgb(0 0 0 / .7); border:4px solid var(--negro); outline:2px solid var(--papel); }
+/* aquí se acomoda cada poster */
+.p3  { left:-1%;  top:-4%;  rotate:-5deg; }
+.p1  { left:13%;  top:3%;   rotate:4deg; }
+.p9  { left:2%;   top:36%;  rotate:3deg; }
+.p4  { left:17%;  top:40%;  rotate:-6deg; }
+.p11 { left:-2%;  top:70%;  rotate:-3deg; }
+.p6  { left:15%;  top:74%;  rotate:5deg; }
+.p13 { left:27%;  top:-6%;  rotate:-2deg; width:clamp(130px, 14vw, 220px); }
+.p7  { right:-1%; top:-3%;  rotate:6deg; }
+.p10 { right:14%; top:2%;   rotate:-4deg; }
+.p2  { right:1%;  top:34%;  rotate:-3deg; }
+.p8  { right:16%; top:42%;  rotate:5deg; }
+.p12 { right:-2%; top:72%;  rotate:4deg; }
+.p5  { right:14%; top:76%;  rotate:-6deg; }
+/* #CARTA */
+#portada { position:fixed; z-index:3; left:50%; translate:-50% 0; text-align:center; text-shadow:0 2px 10px #000; padding:56px 0 18px; background:linear-gradient(transparent, var(--negro) 38%); }
+#portada .detalle { font-size:12px; letter-spacing:.06em; }
+h1, h2 { font-family:var(--titulo); font-weight:900; text-transform:uppercase; line-height:.9; }
+h1, h2 { font-family:var(--esten); filter:url(#fotocopia); }   /* #FUENTES letras de esténcil con borde gastado (filtro SVG en index.html) */
+/* título HARDCORE */
+h1 { font-size:calc(var(--ancho, 360px) * .23); line-height:.85; margin-top:6px; rotate:-3deg; text-shadow:5px 5px 0 var(--rojo), 0 2px 12px #000; }
+/* títulos de la historia */
+h2 { font-size:clamp(56px, 8.5vw, 124px); margin:14px 0 22px; rotate:-1.5deg; }
+.detalle, kbd, .seguir { font:500 14px/1.5 var(--detalle); letter-spacing:.12em; text-transform:uppercase; }
+.detalle { color:var(--foco); }
+.bajada { margin:8px 0 18px; font-size:24px; }
+.pista { font:500 11px/1.5 var(--detalle); letter-spacing:.12em; text-transform:uppercase; margin-top:10px; opacity:.75; }
+/* botones */
+.boton { font:900 26px var(--titulo); text-transform:uppercase; letter-spacing:.06em; cursor:pointer; background:var(--papel); color:var(--negro); border:0; padding:10px 30px; position:relative; overflow:hidden; transition:background .15s, color .15s, transform .15s; }
+.boton:hover { background:var(--rojo); color:var(--papel); }
+.boton:active { transform:scale(.96); }
+.boton:focus-visible { outline:3px solid var(--foco); outline-offset:3px; }
+.boton kbd { margin-left:10px; opacity:.7; font-size:10px; }
+.chico { font-size:22px; padding:11px 20px; margin-top:24px; }
+.mini { font-size:14px; padding:7px 12px; }
+/* #HISTORIA cada momento ocupa una pantalla */
+#cronica { position:relative; z-index:1; visibility:hidden; }
+.momento { scroll-snap-align:start; scroll-snap-stop:always; }
+.momento { min-height:100vh; display:flex; flex-direction:column; justify-content:center; align-items:flex-start; padding:80px 7vw; width:min(620px, 100%); }
+.momento { background:linear-gradient(90deg, rgb(8 7 6 / .94) 45%, transparent); }
+.momento.derecha { margin-left:auto; background:linear-gradient(270deg, rgb(8 7 6 / .94) 45%, transparent); }
+.momento > * { max-width:46ch; }
+/* texto de cada momento */
+.momento p:not(.detalle):not(.seguir) { font:400 18px/1.75 var(--detalle); color:var(--papel); border-left:3px solid var(--rojo); padding:2px 0 2px 22px; }
+.momento h2 { rotate:0deg; line-height:.85; margin:10px 0 28px; color:var(--papel); text-shadow:none; }
+.momento h2::after { content:''; display:block; width:72px; height:6px; margin-top:18px; background:var(--rojo); }   /* barra roja bajo el título */
+.momento .detalle { color:var(--rojo); font-weight:700; }
+.momento #estado { color:var(--gris); font-weight:500; }
+.seguir { margin-top:32px; color:var(--gris); }
+/* #LEVANTAR barra que se llena (scaleX la cambia views/Sotano.js) */
+.relleno { position:absolute; inset:0; background:var(--foco); transform-origin:left; transform:scaleX(0); }
+.etiqueta { position:relative; mix-blend-mode:normal; }
+#levantar { touch-action:none; user-select:none; }
+#levantar:disabled { cursor:default; background:var(--foco); color:var(--negro); }
+#estado { margin-top:16px; }
+/* botones de arriba */
+#controles { position:fixed; z-index:5; top:16px; right:16px; display:flex; gap:10px; }
+/* #EXPLORAR se esconde el texto */
+html.explorando, html.explorando body { overflow:hidden; }
+html.explorando #cronica { opacity:0 !important; visibility:hidden !important; }
+html.explorando .mundo { cursor:grab; touch-action:none; }
+html.explorando .mundo:active { cursor:grabbing; }
+#pista-explorar { position:fixed; z-index:5; left:50%; bottom:22px; translate:-50% 0; background:var(--negro); padding:6px 12px; border-left:3px solid var(--rojo); width:max-content; max-width:92vw; text-align:center; }
+/* #CARGA pantalla de carga */
+#telon { position:fixed; inset:0; z-index:9; background:var(--negro); display:grid; place-items:center; font-family:var(--detalle); transition:opacity .5s; }
+#telon.fuera { opacity:0; pointer-events:none; }
+/* #RESPONSIVO celular: el texto va abajo y se esconden las teclas */
+@media (max-width:700px) { .momento, .momento.derecha { background:linear-gradient(transparent 20%, rgb(15 14 12 / .85) 60%); } body { font-size:18px; } .momento { justify-content:flex-end; padding:80px 22px 40px; } kbd { display:none; } }
+
+/* grano de fotocopia animado encima de todo (ruido SVG que salta de lugar) */
+body::after { content:''; position:fixed; inset:-50%; z-index:8; pointer-events:none; opacity:.22; mix-blend-mode:multiply;
+  background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='220' height='220'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 -2.2 1.5'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+  animation:grano .35s steps(3) infinite; }
+@keyframes grano { 33% { translate:-3% 2%; } 66% { translate:2% -4%; } }
+/* #ACCESIBILIDAD si la persona pidió menos movimiento en su sistema, el grano no se mueve */
+@media (prefers-reduced-motion:reduce) { body::after { animation:none; } }

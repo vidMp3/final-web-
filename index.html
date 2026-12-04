@@ -1,0 +1,95 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Sótano 96 · una primera tocada</title>
+  <link rel="icon" href="data:,">
+</head>
+<body class="postal">
+  <!-- ============================================================
+       index.html · la estructura de la página
+       Textos de la carta y de la historia, botones y pantalla de carga.
+       El 3D NO está aquí: lo crea JavaScript (src/main.js).
+       Etiquetas aquí: #CARTA #HISTORIA #FINAL #COLLAGE #CARGA #ACCESIBILIDAD
+       (busca una #ETIQUETA en todo el proyecto con Cmd+Shift+F; la lista está en el README)
+       ============================================================ -->
+  <!-- #FUENTES filtro SVG para el borde gastado de los títulos -->
+  <svg width="0" height="0" style="position:absolute" aria-hidden="true">
+    <filter id="fotocopia"><feTurbulence type="fractalNoise" baseFrequency="0.9" numOctaves="2" seed="96"/><feDisplacementMap in="SourceGraphic" scale="3"/></filter>
+  </svg>
+  <!-- #COLLAGE posters del fondo (aria-hidden: son decoración, el lector de pantalla los salta) -->
+  <!-- <div id="muro" aria-hidden="true">
+    <img class="poster p1" src="/posters/1.jpg" alt="" loading="eager" decoding="async">
+    <img class="poster p2" src="/posters/2.jpg" alt="" loading="eager" decoding="async">
+    <img class="poster p3" src="/posters/3.jpg" alt="" loading="eager" decoding="async">
+    <img class="poster p4" src="/posters/4.jpg" alt="" loading="eager" decoding="async">
+    <img class="poster p5" src="/posters/5.jpg" alt="" loading="eager" decoding="async">
+    <img class="poster p6" src="/posters/6.jpg" alt="" loading="eager" decoding="async">
+    <img class="poster p7" src="/posters/7.jpg" alt="" loading="eager" decoding="async">
+    <img class="poster p8" src="/posters/8.jpg" alt="" loading="eager" decoding="async">
+    <img class="poster p9" src="/posters/9.jpg" alt="" loading="eager" decoding="async">
+    <img class="poster p10" src="/posters/10.jpg" alt="" loading="eager" decoding="async">
+    <img class="poster p11" src="/posters/11.jpg" alt="" loading="eager" decoding="async">
+    <img class="poster p12" src="/posters/12.jpg" alt="" loading="eager" decoding="async">
+    <img class="poster p13" src="/posters/13.jpg" alt="" loading="eager" decoding="async">
+  </div> -->
+  <!-- marco de la carta -->
+  <div id="marco" aria-hidden="true"></div>
+
+  <!-- #CARTA lo primero que se ve -->
+  <section id="portada">
+    <p class="detalle">viernes · 1996 · cooperación voluntaria</p>
+    <h1>Hardcore</h1>
+    <p class="bajada">No hay escenario. Si alguien cae, lo levantas.</p>
+    <button id="entrar" class="boton">Entrar</button>
+    <p class="pista">o baja ↓</p>
+  </section>
+
+  <!-- #HISTORIA aparece al entrar. Cuatro momentos; data-toma = qué cámara usa (TOMAS en views/Sotano.js)
+       #ACCESIBILIDAD inert = no se puede tocar ni enfocar con Tab hasta que aparece -->
+  <main id="cronica" inert>
+    <!-- 01 la escalera -->
+    <section class="momento" data-toma="0">
+      <p class="detalle">01 — 21:40 · la escalera</p>
+      <h2>No hay boleto</h2>
+      <p>La dirección venía en un volante fotocopiado. Abajo huele a humedad y a cable quemado. En la puerta hay una caja de zapatos: lo que puedas dar, para la gasolina de la banda.</p>
+      <p class="seguir">↓ baja</p>
+    </section>
+    <!-- 02 el primer acorde -->
+    <section class="momento derecha" data-toma="1">
+      <p class="detalle">02 — 22:15 · el primer acorde</p>
+      <h2>No hay escenario</h2>
+      <p>La banda toca en el piso, a la altura de todos. El amplificador está parchado con cinta. Primer acorde: la lámpara tiembla y ya no hay distancia entre ellos y tú.</p>
+      <button id="rasgar" class="boton chico">Tocar el acorde <kbd>A</kbd></button>
+    </section>
+    <!-- 03 el pit -->
+    <section class="momento" data-toma="2">
+      <p class="detalle">03 — 22:40 · el pit</p>
+      <h2>Si alguien cae, lo levantas</h2>
+      <p>Nadie la dice en voz alta, pero todos la conocen. El círculo gira, los codos pasan cerca. Frente a ti, alguien se va al suelo.</p>
+      <button id="levantar" class="boton chico"><span class="relleno"></span><span class="etiqueta">Mantén para levantarlo <kbd>Espacio</kbd></span></button>
+      <p id="estado" class="detalle" role="status">Sigue en el piso.</p>
+    </section>
+    <!-- 04 la calle · #FINAL el texto cambia si lo levantaste (levantarlo() en views/Sotano.js) -->
+    <section class="momento derecha" data-toma="3">
+      <p class="detalle">04 — 23:55 · la calle</p>
+      <h2>Te zumban los oídos</h2>
+      <p id="final">Sales antes de que acabe. Abajo, el círculo sigue girando. Alguien se quedó esperando una mano.</p>
+      <button id="otra" class="boton chico">Volver a bajar</button>
+    </section>
+  </main>
+
+  <!-- botones de arriba; <kbd> muestra la tecla de cada uno (#TECLADO) -->
+  <nav id="controles">
+    <button id="mute" class="boton mini" aria-pressed="false">Sonido: sí <kbd>M</kbd></button>
+    <button id="explorar" class="boton mini" aria-pressed="false" hidden>Explorar <kbd>E</kbd></button>
+    <button id="volver" class="boton mini" hidden>Carta <kbd>Esc</kbd></button>
+  </nav>
+  <p id="pista-explorar" class="detalle" hidden>arrastra para girar · rueda para acercar · E o Esc para volver al texto</p>
+  <!-- #CARGA pantalla de carga; el % lo cambia src/main.js -->
+  <div id="telon"><p>afinando… <span>0</span>%</p></div>
+  <!-- aquí empieza el JavaScript -->
+  <script type="module" src="/src/main.js"></script>
+</body>
+</html>
